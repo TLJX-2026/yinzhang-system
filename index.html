@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>腾龙匠心印章订制系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+            background: #f5f1e8;
+            padding: 20px;
+            color: #2c2418;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #d4c5b0;
+            padding-bottom: 12px;
+        }
+        h1 {
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            color: #8b5a2b;
+        }
+        .lang-switch {
+            display: flex;
+            gap: 10px;
+        }
+        .lang-btn {
+            background: #e8dccc;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .lang-btn.active {
+            background: #8b5a2b;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        /* 双栏布局 */
+        .config-panel, .list-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+            align-items: flex-end;
+        }
+        .form-group {
+            flex: 1 1 180px;
+            min-width: 130px;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #5a4a32;
+        }
+        select, input, textarea, button {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 16px;
+            border: 1px solid #ddd2bf;
+            background: #fffcf7;
+            font-size: 0.95rem;
+        }
+        button {
+            background-color: #c2a575;
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background-color: #a58354;
+        }
+        .color-option {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        .color-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 36px;
+            border-radius: 30px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.1s linear;
+            background: #f9f4ea;
+        }
+        .color-chip.selected {
+            outline: 3px solid #8b5a2b;
+            outline-offset: 1px;
+            transform: scale(0.98);
+        }
+        /* 颜色文字样式 */
+        .color-red { color: #e34234; }
+        .color-blue { color: #2e5cb8; }
+        .color-green { color: #2e8b57; }
+        .color-purple { color: #8b5cf6; }
+        .color-black { color: #2d2d2d; }
+        .color-orange { color: #e67e22; }
+        .color-rose { color: #e83e8c; }
+        .color-brown { color: #a0522d; }
+
+        .inline-hint {
+            font-size: 0.75rem;
+            color: #b97f44;
+            margin-top: 4px;
+        }
+
+        .badge-info {
+            background: #f0e7d8;
+            padding: 8px 12px;
+            border-radius: 28px;
+            margin: 12px 0;
+            font-size: 0.8rem;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .stats {
+            background: #f5efe5;
+            padding: 8px 16px;
+            border-radius: 32px;
+            font-size: 0.9rem;
+        }
+        .clear-btn, .copy-btn, .save-btn {
+            background: #4a627a;
+        }
+        .clear-btn:hover, .copy-btn:hover, .save-btn:hover {
+            background: #2e4a6b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px 6px;
+            border-bottom: 1px solid #ecd9c2;
+            vertical-align: middle;
+        }
+        th {
+            background: #f9f2e6;
+            font-weight: 600;
+        }
+        .delete-item {
+            background: #dcb48b;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            width: auto;
+        }
+
+        .history-section {
+            margin-top: 28px;
+            border-top: 2px dashed #dccfbc;
+            padding-top: 18px;
+        }
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .history-card {
+            background: #fcf9f4;
+            border-radius: 24px;
+            padding: 10px 14px;
+            width: auto;
+            min-width: 160px;
+            border: 1px solid #e2d4c2;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 680px) {
+            body { padding: 12px; }
+            td { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1 id="pageTitle">腾龙匠心印章订制系统</h1>
+        <div class="lang-switch">
+            <button class="lang-btn active" data-lang="zh-Hans">简体</button>
+            <button class="lang-btn" data-lang="zh-Hant">繁體</button>
+        </div>
+    </div>
+
+    <!-- 左侧配置区 -->
+    <div class="config-panel">
+        <div class="form-row">
+            <div class="form-group">
+                <label id="labelVersion">印章版本</label>
+                <select id="versionSelect">
+                    <option value="sc">中文简体 (SC)</option>
+                    <option value="tc">中文繁體 (TC)</option>
+                    <option value="en">英文 (EN)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="labelType">印章类型</label>
+                <select id="typeSelect">
+                    <option value="圆形">圆形</option>
+                    <option value="长条形">长条形</option>
+                    <option value="方形">方形</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="labelSpec">规格</label>
+                <select id="specSelect">
+                    <option value="23mm">23mm</option>
+                    <option value="28mm">28mm</option>
+                    <option value="35mm">35mm</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label id="labelColor">印油颜色</label>
+                <div class="color-option" id="colorOptions">
+                    <!-- 动态生成彩色选项 -->
+                </div>
+            </div>
+            <div class="form-group">
+                <label id="labelQty">默认数量</label>
+                <input type="number" id="defaultQty" value="1" min="1" step="1">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label id="labelNumbers">印章编号 (支持空格分隔多个，如 M1056 NB026 C2001)</label>
+            <textarea id="sealIds" rows="2" placeholder="例如: M1001 C2002 NB003"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0;">
+            <button id="addSealsBtn" style="flex:2">📌 添加所选编号至清单</button>
+        </div>
+
+        <!-- 自订区域 -->
+        <div class="form-group">
+            <label id="labelCustomText">自订文字 / 特殊要求</label>
+            <textarea id="customText" rows="2" placeholder="输入自订文字内容..."></textarea>
+            <div class="inline-hint" id="customHint">💡 如: M1588+SEEN，即表示用M1588的圖案，重新排版文字內容為SEEN的印章。如另外提供图案，请在客服窗口勾选原图发送</div>
+        </div>
+        <button id="addCustomBtn">✏️ 添加自订项目至清单</button>
+    </div>
+
+    <!-- 右侧清单区域 -->
+    <div class="list-panel">
+        <div class="list-header">
+            <strong id="cartTitle">📋 已选订制清单</strong>
+            <div class="stats" id="statsInfo">总件数:0 | 总数量:0</div>
+            <div style="display: flex; gap: 8px;">
+                <button id="copyAllBtn" class="copy-btn">📋 一键复制全部</button>
+                <button id="clearAllBtn" class="clear-btn">🗑️ 一键清空</button>
+                <button id="saveListBtn" class="save-btn">💾 保存当前清单</button>
+            </div>
+        </div>
+        <div style="overflow-x: auto;">
+            <table id="cartTable">
+                <thead>
+                    <tr><th id="thColor">颜色</th><th id="thSpec">规格</th><th id="thContent">编号+文字内容</th><th id="thQty">数量</th><th id="thAction">操作</th></tr>
+                </thead>
+                <tbody id="cartBody">
+                    <tr><td colspan="5" style="text-align:center;">暂无项目，请添加印章或自订内容</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 历史清单区域 -->
+        <div class="history-section">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong id="historyTitle">📂 历史保存清单</strong>
+                <button id="refreshHistoryBtn" style="width:auto; background:#b6a07e;">刷新历史</button>
+            </div>
+            <div id="historyListContainer" class="history-list">
+                <!-- 历史卡片动态展示 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- 模拟印章数据库 (内嵌测试数据) ----------
+    // 中文繁体(TC) 圆形系列 M开头
+    const db_tc_circle = {
+        "M1001": "天道酬勤", "M1002": "厚德載物", "M1003": "寧靜致遠", "M1004": "上善若水",
+        "M1005": "海納百川", "M1056": "龍騰匠心", "M2036": "印章典範", "M2263": "精工細作",
+        "NB026": "匠心獨運", "NB099": "金石為開"
+    };
+    // 中文简体(SC) 圆形（模拟）
+    const db_sc_circle = {
+        "M1001": "天道酬勤", "M1002": "厚德载物", "M1003": "宁静致远", "M1004": "上善若水",
+        "M1005": "海纳百川", "M1056": "龙腾匠心", "M2036": "印章典范", "M2263": "精工细作",
+        "NB026": "匠心独运", "NB099": "金石为开"
+    };
+    // 英文圆形 EN
+    const db_en_circle = {
+        "M1001": "Heaven rewards the diligent", "M1002": "Great virtue carries all things",
+        "M1003": "Achieve peace through tranquility", "M1056": "Dragon Seal Craftsmanship",
+        "M2036": "Seal Model", "M2263": "Exquisite Work", "NB026": "Artisan Spirit",
+        "NB099": "Solid as Stone"
+    };
+    // 为了方便扩展，其他类型（长条形，方形）暂时复用圆形数据（演示逻辑）
+    // 实际使用时你可以按需拓展，现在测试版保证逻辑完整。
+    function getDatabaseByVersion(version, shapeType) {
+        // 本演示中不同形状数据暂时共用圆形库（商业上可按需扩展）
+        if (version === 'tc') return db_tc_circle;
+        if (version === 'sc') return db_sc_circle;
+        return db_en_circle;
+    }
+
+    // 颜色映射 (名称+显示样式)
+    const colors = [
+        {key:"红", name:"红", class:"color-red", display:"红"},
+        {key:"蓝", name:"蓝", class:"color-blue", display:"蓝"},
+        {key:"绿", name:"绿", class:"color-green", display:"绿"},
+        {key:"紫", name:"紫", class:"color-purple", display:"紫"},
+        {key:"黑", name:"黑", class:"color-black", display:"黑"},
+        {key:"橙", name:"橙", class:"color-orange", display:"橙"},
+        {key:"玫", name:"玫", class:"color-rose", display:"玫"},
+        {key:"咖", name:"咖", class:"color-brown", display:"咖"}
+    ];
+    let currentColor = "红";   // 默认红色
+
+    // 全局清单数组
+    let cartItems = [];
+
+    // 多语言字典
+    const i18n = {
+        'zh-Hans': {
+            pageTitle: '腾龙匠心印章订制系统', labelVersion: '印章版本', labelType: '印章类型', labelSpec: '规格', labelColor: '印油颜色',
+            labelQty: '默认数量', labelNumbers: '印章编号 (支持空格分隔多个，如 M1056 NB026 C2001)', labelCustomText: '自订文字 / 特殊要求',
+            customHint: '💡 如: M1588+SEEN，即表示用M1588的圖案，重新排版文字內容為SEEN的印章。如另外提供图案，请在客服窗口勾选原图发送',
+            addSeals: '📌 添加所选编号至清单', addCustom: '✏️ 添加自订项目至清单', cartTitle: '📋 已选订制清单',
+            stats: '总件数', totalQty: '总数量', copyBtn: '📋 一键复制全部', clearBtn: '🗑️ 一键清空', saveBtn: '💾 保存当前清单',
+            thColor: '颜色', thSpec: '规格', thContent: '编号+文字内容', thQty: '数量', thAction: '操作',
+            historyTitle: '📂 历史保存清单', refreshHistory: '刷新历史', emptyCart: '暂无项目，请添加印章或自订内容',
+            copySuccess: '清单已复制到剪贴板', clearConfirm: '确认清空整个清单吗？', savePrompt: '请输入此清单备注名称', saveSuccess: '已保存到历史记录',
+            loadConfirm: '加载历史清单将替换当前内容，确定吗？', deleteConfirm: '删除此历史记录？'
+        },
+        'zh-Hant': {
+            pageTitle: '騰龍匠心印章訂製系統', labelVersion: '印章版本', labelType: '印章類型', labelSpec: '規格', labelColor: '印油顏色',
+            labelQty: '默認數量', labelNumbers: '印章編號 (支持空格分隔多個，如 M1056 NB026 C2001)', labelCustomText: '自訂文字 / 特殊要求',
+            customHint: '💡 如: M1588+SEEN，即表示用M1588的圖案，重新排版文字內容為SEEN的印章。如另外提供圖案，請在客服窗口勾選原圖發送',
+            addSeals: '📌 添加所選編號至清單', addCustom: '✏️ 添加自訂項目至清單', cartTitle: '📋 已選訂製清單',
+            stats: '總件數', totalQty: '總數量', copyBtn: '📋 一键複製全部', clearBtn: '🗑️ 一键清空', saveBtn: '💾 保存當前清單',
+            thColor: '顏色', thSpec: '規格', thContent: '編號+文字內容', thQty: '數量', thAction: '操作',
+            historyTitle: '📂 歷史保存清單', refreshHistory: '刷新歷史', emptyCart: '暫無項目，請添加印章或自訂內容',
+            copySuccess: '清單已複製到剪貼板', clearConfirm: '確認清空整個清單嗎？', savePrompt: '請輸入此清單備註名稱', saveSuccess: '已保存至歷史記錄',
+            loadConfirm: '加載歷史清單將替換當前內容，確定嗎？', deleteConfirm: '刪除此歷史記錄？'
+        }
+    };
+    let currentLang = 'zh-Hans';
+
+    // 辅助DOM更新
+    function updateUILanguage() {
+        const t = i18n[currentLang];
+        document.getElementById('pageTitle').innerText = t.pageTitle;
+        document.getElementById('labelVersion').innerText = t.labelVersion;
+        document.getElementById('labelType').innerText = t.labelType;
+        document.getElementById('labelSpec').innerText = t.labelSpec;
+        document.getElementById('labelColor').innerText = t.labelColor;
+        document.getElementById('labelQty').innerText = t.labelQty;
+        document.getElementById('labelNumbers').innerText = t.labelNumbers;
+        document.getElementById('labelCustomText').innerText = t.labelCustomText;
+        document.getElementById('customHint').innerText = t.customHint;
+        document.getElementById('addSealsBtn').innerHTML = t.addSeals;
+        document.getElementById('addCustomBtn').innerHTML = t.addCustom;
+        document.getElementById('cartTitle').innerText = t.cartTitle;
+        document.getElementById('copyAllBtn').innerHTML = t.copyBtn;
+        document.getElementById('clearAllBtn').innerHTML = t.clearBtn;
+        document.getElementById('saveListBtn').innerHTML = t.saveBtn;
+        document.getElementById('thColor').innerText = t.thColor;
+        document.getElementById('thSpec').innerText = t.thSpec;
+        document.getElementById('thContent').innerText = t.thContent;
+        document.getElementById('thQty').innerText = t.thQty;
+        document.getElementById('thAction').innerText = t.thAction;
+        document.getElementById('historyTitle').innerText = t.historyTitle;
+        document.getElementById('refreshHistoryBtn').innerText = t.refreshHistory;
+        renderCart();  // 刷新表格文本
+        renderHistoryList();
+    }
+
+    // 生成颜色选择器 (可视化)
+    function initColorSelector() {
+        const container = document.getElementById('colorOptions');
+        container.innerHTML = '';
+        colors.forEach(c => {
+            const chip = document.createElement('div');
+            chip.className = `color-chip ${c.class}`;
+            chip.innerText = c.display;
+            if (c.key === currentColor) chip.classList.add('selected');
+            chip.addEventListener('click', () => {
+                currentColor = c.key;
+                document.querySelectorAll('.color-chip').forEach(el => el.classList.remove('selected'));
+                chip.classList.add('selected');
+            });
+            container.appendChild(chip);
+        });
+    }
+
+    // 解析编号输入（支持空格、换行分隔）
+    function parseIds(inputStr) {
+        const raw = inputStr.trim();
+        if (!raw) return [];
+        const parts = raw.split(/[\s,]+/);
+        return parts.filter(p => p.length > 0);
+    }
+
+    // 根据编号、版本、类型查询文字
+    function lookupSealText(sealId, version, shapeType) {
+        const db = getDatabaseByVersion(version, shapeType);
+        if (db[sealId]) return db[sealId];
+        else return `[未收录: ${sealId}]`;
+    }
+
+    // 添加编号至清单 (支持批量)
+    function addSealsFromInput() {
+        const idsText = document.getElementById('sealIds').value;
+        const ids = parseIds(idsText);
+        if (ids.length === 0) {
+            alert(currentLang === 'zh-Hans' ? '请输入印章编号' : '請輸入印章編號');
+            return;
+        }
+        const version = document.getElementById('versionSelect').value;
+        const shapeType = document.getElementById('typeSelect').value;
+        const spec = document.getElementById('specSelect').value;
+        const quantity = parseInt(document.getElementById('defaultQty').value) || 1;
+
+        for (let sealId of ids) {
+            const textContent = lookupSealText(sealId, version, shapeType);
+            cartItems.push({
+                id: Date.now() + Math.random() + sealId,
+                color: currentColor,
+                spec: spec,
+                sealId: sealId,
+                text: textContent,
+                quantity: quantity,
+                type: 'seal'
+            });
+        }
+        renderCart();
+        document.getElementById('sealIds').value = '';  // 清空输入区，方便连续添加
+    }
+
+    // 添加自订项目
+    function addCustomItem() {
+        const customStr = document.getElementById('customText').value.trim();
+        if (customStr === '') {
+            alert(currentLang === 'zh-Hans' ? '请填写自订文字内容' : '請填寫自訂文字內容');
+            return;
+        }
+        const spec = document.getElementById('specSelect').value;
+        const quantity = parseInt(document.getElementById('defaultQty').value) || 1;
+        cartItems.push({
+            id: Date.now() + Math.random(),
+            color: currentColor,
+            spec: spec,
+            sealId: '',
+            text: `【自訂】${customStr}`,
+            quantity: quantity,
+            type: 'custom'
+        });
+        renderCart();
+        document.getElementById('customText').value = '';
+    }
+
+    // 渲染清单表格 + 统计信息
+    function renderCart() {
+        const tbody = document.getElementById('cartBody');
+        const t = i18n[currentLang];
+        if (cartItems.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">${t.emptyCart}</td></tr>`;
+            document.getElementById('statsInfo').innerHTML = `${t.stats}:0 | ${t.totalQty}:0`;
+            return;
+        }
+        let totalQty = 0;
+        let html = '';
+        cartItems.forEach((item, idx) => {
+            totalQty += item.quantity;
+            // 颜色文字样式
+            const colorObj = colors.find(c => c.key === item.color);
+            const colorStyle = colorObj ? colorObj.class : '';
+            const displayColor = `<span class="${colorStyle}">${item.color}</span>`;
+            const contentDisplay = item.type === 'seal' ? `${item.sealId} | ${item.text}` : item.text;
+            html += `<tr>
+                        <td>${displayColor}</td>
+                        <td>${item.spec}</td>
+                        <td>${contentDisplay}</td>
+                        <td><input type="number" min="1" value="${item.quantity}" style="width:70px;" data-idx="${idx}" class="qty-input"></td>
+                        <td><button class="delete-item" data-idx="${idx}">${t.thAction}</button></td>
+                     </tr>`;
+        });
+        tbody.innerHTML = html;
+        document.getElementById('statsInfo').innerHTML = `${t.stats}:${cartItems.length} | ${t.totalQty}:${totalQty}`;
+
+        // 绑定数量变更
+        document.querySelectorAll('.qty-input').forEach(inp => {
+            inp.addEventListener('change', (e) => {
+                const idx = parseInt(e.target.dataset.idx);
+                let newQty = parseInt(e.target.value);
+                if (isNaN(newQty) || newQty < 1) newQty = 1;
+                cartItems[idx].quantity = newQty;
+                renderCart();
+            });
+        });
+        // 绑定删除
+        document.querySelectorAll('.delete-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.dataset.idx);
+                cartItems.splice(idx, 1);
+                renderCart();
+            });
+        });
+    }
+
+    // 一键复制 (格式化文本)
+    function copyCartToClipboard() {
+        if (cartItems.length === 0) {
+            alert(currentLang === 'zh-Hans' ? '清单为空' : '清單為空');
+            return;
+        }
+        let lines = ['腾龙匠心印章订制清单', ''];
+        cartItems.forEach(item => {
+            const colorText = item.color;
+            const specText = item.spec;
+            const detail = item.type === 'seal' ? `${item.sealId} | ${item.text}` : item.text;
+            lines.push(`【${colorText}】【${specText}】${detail} 数量:${item.quantity}`);
+        });
+        navigator.clipboard.writeText(lines.join('\n')).then(() => {
+            alert(i18n[currentLang].copySuccess);
+        });
+    }
+
+    function clearCart() {
+        if (confirm(i18n[currentLang].clearConfirm)) {
+            cartItems = [];
+            renderCart();
+        }
+    }
+
+    // 保存当前清单到localStorage
+    function saveCurrentList() {
+        if (cartItems.length === 0) {
+            alert('清单为空，无法保存');
+            return;
+        }
+        const name = prompt(i18n[currentLang].savePrompt, `清单_${new Date().toLocaleString()}`);
+        if (!name) return;
+        const savedLists = JSON.parse(localStorage.getItem('seal_history_lists') || '[]');
+        savedLists.unshift({ name, data: JSON.parse(JSON.stringify(cartItems)), timestamp: Date.now() });
+        localStorage.setItem('seal_history_lists', JSON.stringify(savedLists.slice(0, 30)));
+        renderHistoryList();
+        alert(i18n[currentLang].saveSuccess);
+    }
+
+    function renderHistoryList() {
+        const container = document.getElementById('historyListContainer');
+        const savedLists = JSON.parse(localStorage.getItem('seal_history_lists') || '[]');
+        if (savedLists.length === 0) {
+            container.innerHTML = '<div style="color:#aaa;">暂无历史清单</div>';
+            return;
+        }
+        let html = '';
+        savedLists.forEach((list, idx) => {
+            html += `<div class="history-card">
+                        <span style="cursor:pointer; font-weight:500;" data-load="${idx}">📄 ${list.name}</span>
+                        <button data-del="${idx}" style="background:#b48b5a; width:auto; padding:2px 8px;">🗑️</button>
+                     </div>`;
+        });
+        container.innerHTML = html;
+        // 加载历史
+        document.querySelectorAll('[data-load]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                const idx = parseInt(el.dataset.load);
+                if (confirm(i18n[currentLang].loadConfirm)) {
+                    cartItems = JSON.parse(JSON.stringify(savedLists[idx].data));
+                    renderCart();
+                }
+            });
+        });
+        // 删除历史
+        document.querySelectorAll('[data-del]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = parseInt(btn.dataset.del);
+                if (confirm(i18n[currentLang].deleteConfirm)) {
+                    const updated = savedLists.filter((_, i) => i !== idx);
+                    localStorage.setItem('seal_history_lists', JSON.stringify(updated));
+                    renderHistoryList();
+                }
+            });
+        });
+    }
+
+    // 规格联动 (类型变化时更新规格可选) - 保持简单，演示动态
+    function updateSpecOptions() {
+        const type = document.getElementById('typeSelect').value;
+        const specSelect = document.getElementById('specSelect');
+        if (type === '圆形') {
+            specSelect.innerHTML = '<option value="23mm">23mm</option><option value="28mm">28mm</option><option value="35mm">35mm</option>';
+        } else if (type === '长条形') {
+            specSelect.innerHTML = '<option value="40x10mm">40x10mm</option><option value="60x15mm">60x15mm</option><option value="80x20mm">80x20mm</option>';
+        } else {
+            specSelect.innerHTML = '<option value="20x20mm">20x20mm</option><option value="30x30mm">30x30mm</option><option value="40x40mm">40x40mm</option>';
+        }
+    }
+
+    // 页面初始化
+    function init() {
+        initColorSelector();
+        updateSpecOptions();
+        document.getElementById('typeSelect').addEventListener('change', updateSpecOptions);
+        document.getElementById('addSealsBtn').addEventListener('click', addSealsFromInput);
+        document.getElementById('addCustomBtn').addEventListener('click', addCustomItem);
+        document.getElementById('copyAllBtn').addEventListener('click', copyCartToClipboard);
+        document.getElementById('clearAllBtn').addEventListener('click', clearCart);
+        document.getElementById('saveListBtn').addEventListener('click', saveCurrentList);
+        document.getElementById('refreshHistoryBtn').addEventListener('click', renderHistoryList);
+        // 语言切换
+        const langBtns = document.querySelectorAll('.lang-btn');
+        langBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                langBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLang = btn.dataset.lang;
+                updateUILanguage();
+            });
+        });
+        renderCart();
+        renderHistoryList();
+        updateUILanguage();
+    }
+    init();
+</script>
+</body>
+</html>
